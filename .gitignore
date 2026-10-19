@@ -1,0 +1,22 @@
+# Environment
+.env
+*.local
+
+# PHP
+backend/vendor/
+backend/.phpunit.result.cache
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Docker / data
+db/data/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
