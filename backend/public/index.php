@@ -1,58 +1,80 @@
 <?php
 declare(strict_types=1);
 
+spl_autoload_register(function (string $class): void {
+    $prefix = 'EduEvent\\';
+    if (str_starts_with($class, $prefix)) {
+        $file = __DIR__ . '/../src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+        if (file_exists($file)) {
+            require_once $file;
+        }
+    }
+});
+
 require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/Router.php';
+require_once __DIR__ . '/../src/EventCatalogService.php';
 
 use EduEvent\Database;
+use EduEvent\EventAccessDeniedException;
+use EduEvent\EventCatalogService;
+use EduEvent\EventNotFoundException;
 use EduEvent\Router;
 
 // CORS for the React dev server (Vite, port 5173)
 header('Access-Control-Allow-Origin: http://localhost:5173');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
 
 $router = new Router();
+$catalogService = new EventCatalogService();
 
-// Check that the API and the database are responding
+// Health check
 $router->add('GET', '/api/health', function (): void {
     Database::connection()->query('SELECT 1');
     Router::json(['status' => 'ok']);
 });
 
-// --- Module 1: user management and authorization (to be implemented) ---
-// POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET/PUT /api/users/me
-
-// --- Module 2: event management (to be implemented) ---
-// POST /api/events, PUT /api/events/{id}, DELETE /api/events/{id}, POST /api/events/{id}/publish
-
-// --- Module 3: catalog, search, filtering (skeleton) ---
-$router->add('GET', '/api/events', function (): void {
-    $stmt = Database::connection()->prepare(
-        "SELECT e.id, e.title, e.starts_at, e.venue, e.capacity, c.name AS category
-         FROM events e
-         JOIN categories c ON c.id = e.category_id
-         WHERE e.status = 'published'
-         ORDER BY e.starts_at ASC"
-    );
-    $stmt->execute();
-    Router::json($stmt->fetchAll());
+// Reference data for catalog filters
+$router->add('GET', '/api/categories', function () use ($catalogService): void {
+    Router::json($catalogService->getCategories());
 });
 
-$router->add('GET', '/api/events/{id}', function (array $params): void {
-    $stmt = Database::connection()->prepare(
-        "SELECT e.*, c.name AS category
-         FROM events e
-         JOIN categories c ON c.id = e.category_id
-         WHERE e.id = :id AND e.status = 'published'"
-    );
-    $stmt->execute(['id' => (int) $params['id']]);
-    $event = $stmt->fetch();
-    $event ? Router::json($event) : Router::json(['error' => 'Event not found'], 404);
+$router->add('GET', '/api/organizers', function () use ($catalogService): void {
+    Router::json($catalogService->getOrganizers());
+});
+
+$router->add('GET', '/api/locations', function () use ($catalogService): void {
+    Router::json($catalogService->getLocations());
+});
+
+// Module 3: Event Catalog listing with search, filtering, and sorting
+$router->add('GET', '/api/events', function () use ($catalogService): void {
+    try {
+        $events = $catalogService->getEvents($_GET);
+        Router::json($events);
+    } catch (InvalidArgumentException $e) {
+        Router::json(['error' => $e->getMessage()], 400);
+    }
+});
+
+// Module 3: Event details
+$router->add('GET', '/api/events/{id}', function (array $params) use ($catalogService): void {
+    try {
+        $event = $catalogService->getEventDetails($params['id'] ?? null);
+        Router::json($event);
+    } catch (InvalidArgumentException $e) {
+        Router::json(['error' => $e->getMessage()], 400);
+    } catch (EventNotFoundException $e) {
+        Router::json(['error' => $e->getMessage()], 404);
+    } catch (EventAccessDeniedException $e) {
+        Router::json(['error' => $e->getMessage()], 403);
+    }
 });
 
 try {
