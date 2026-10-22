@@ -9,3 +9,6 @@ Folder for the non-code deliverables:
 - `mockups/`: UI mockups or prototype
 - `tests/`: test plan and results
 - `report/`: final report
+
+## Module Documentation
+- [Module 3: Event Catalog, Search and Filtering](module-3-catalog.md)
