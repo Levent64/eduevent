@@ -34,6 +34,7 @@ services:
   phpmyadmin:
     image: phpmyadmin:5
     container_name: eduevent-pma
+    restart: unless-stopped
     depends_on:
       - db
     environment:
