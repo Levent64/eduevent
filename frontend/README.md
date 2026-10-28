@@ -1,17 +1,16 @@
-# EduEvent frontend (React)
+# React + Vite
 
-The React project has not been generated yet. From this folder:
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-```bash
-npm create vite@latest . -- --template react
-npm install
-npm install react-router-dom
-npm run dev
-```
+Currently, two official plugins are available:
 
-The dev server runs on http://localhost:5173 and calls the PHP API at http://localhost:8080/api
-(CORS is already allowed for this origin on the backend).
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-Pages to plan for modules 1 to 3: sign up / log in / profile (module 1),
-event creation and editing form (module 2), catalog with search, filters
-and event details (module 3).
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
