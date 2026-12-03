@@ -28,13 +28,13 @@ const Register = () => {
             Crea un Account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Unisciti alla nostra piattaforma in pochi secondi
+            Join us in just a few seconds
           </p>
         </div>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
             <input
               type="text"
               name="name"
@@ -80,7 +80,7 @@ const Register = () => {
         </form>
 
         <p className="text-center text-sm text-gray-600">
-          Hai già un account?{' '}
+          Already an account?{' '}
           <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
             Accedi
           </Link>

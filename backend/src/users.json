@@ -1,0 +1,24 @@
+[
+    {
+        "id": "6b118dbfa91ac",
+        "name": "Participant User",
+        "email": "user@test.com",
+        "password": "$2y$12$iTC22mcX.RYPGsvXoyb.\/ORFyysEwkXIcVxIIaFpjHsjMsLt7hEay",
+        "role": "participant"
+    },
+    {
+        "id": "6b118e7b63335",
+        "name": "Organizer User",
+        "email": "organizer@test.com",
+        "password": "$2y$12$RrbciP7c4KVXxbEXvryUsO798ENzgABfYIJdy9qrwdBmt5mr.7asm",
+        "role": "organizer"
+    },
+    {
+        "id": "6b118e43f1fc4",
+        "name": "Admin User",
+        "email": "admin@test.com",
+        "password": "$2y$12$R\/0osluQjsIpJwYgLqwdzuOmKbxLLfkPz4VXB4da3uMBbeUKUbwz2",
+        "role": "admin"
+    },
+
+]

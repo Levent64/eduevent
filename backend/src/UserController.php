@@ -9,31 +9,58 @@ class UserController {
         $this->storage = new Storage('users.json');
     }
 
-    public function create($input) {
-        if (!isset($input['nome_completo']) || !isset($input['email']) || !isset($input['password'])) {
-            Response::send(400, ["message" => "Dati incompleti. Richiesti: nome_completo, email, password."]);
+    public function login($input) {
+        if (empty($input['email']) || empty($input['password'])) {
+            Response::send(400, ["message" => "Incomplete data. Required: email, password."]);
         }
 
         $users = $this->storage->read();
         foreach ($users as $user) {
-            if ($user['email'] === $input['email']) {
-                Response::send(409, ["message" => "Email già in uso."]);
+            if ($user['email'] === trim($input['email'])) {
+                if (password_verify($input['password'], $user['password'])) {
+                    unset($user['password']);
+                    Response::send(200, [
+                        "message" => "Login successful.",
+                        "user" => $user
+                    ]);
+                }
+                break;
+            }
+        }
+
+        Response::send(401, ["message" => "Invalid email or password."]);
+    }
+
+    public function create($input) {
+        if (empty(trim($input['name'] ?? '')) || empty(trim($input['email'] ?? '')) || empty($input['password'])) {
+            Response::send(400, ["message" => "Incomplete data. Required: name, email, password."]);
+        }
+
+        $email = trim($input['email']);
+        $users = $this->storage->read();
+
+        foreach ($users as $user) {
+            if ($user['email'] === $email) {
+                Response::send(409, ["message" => "Email already in use."]);
             }
         }
 
         $newUser = [
             'id' => uniqid(),
-            'nome_completo' => $input['nome_completo'],
-            'email' => $input['email'],
+            'name' => trim($input['name']),
+            'email' => $email,
             'password' => password_hash($input['password'], PASSWORD_DEFAULT),
-            'ruolo' => 'Participant'
+            'role' => 'participant'
         ];
 
         $users[] = $newUser;
         $this->storage->write($users);
 
         unset($newUser['password']);
-        Response::send(201, ["message" => "Utente registrato", "user" => $newUser]);
+        Response::send(201, [
+            "message" => "User registered successfully.",
+            "user" => $newUser
+        ]);
     }
 
     public function read($id = null) {
@@ -45,18 +72,20 @@ class UserController {
                     Response::send(200, $user);
                 }
             }
-            Response::send(404, ["message" => "Utente non trovato."]);
+            Response::send(404, ["message" => "User not found."]);
         } else {
-            $safeUsers = array_map(function($u) {
-                unset($u['password']);
-                return $u;
+            $safeUsers = array_map(function($user) {
+                unset($user['password']);
+                return $user;
             }, $users);
             Response::send(200, $safeUsers);
         }
     }
 
     public function update($id, $input) {
-        if (!$id) Response::send(400, ["message" => "ID utente mancante."]);
+        if (!$id) {
+            Response::send(400, ["message" => "Missing user ID."]);
+        }
 
         $users = $this->storage->read();
         $userIndex = null;
@@ -68,17 +97,24 @@ class UserController {
             }
         }
 
-        if ($userIndex === null) Response::send(404, ["message" => "Utente non trovato."]);
+        if ($userIndex === null) {
+            Response::send(404, ["message" => "User not found."]);
+        }
 
-        if (isset($input['nome_completo'])) $users[$userIndex]['nome_completo'] = $input['nome_completo'];
-        if (isset($input['email'])) $users[$userIndex]['email'] = $input['email'];
+        if (isset($input['name']) && trim($input['name']) !== '') {
+            $users[$userIndex]['name'] = trim($input['name']);
+        }
 
-        if (isset($input['ruolo'])) {
-            $ruoliValidi = ['Participant', 'Organizer', 'Admin'];
-            if (in_array($input['ruolo'], $ruoliValidi)) {
-                $users[$userIndex]['ruolo'] = $input['ruolo'];
+        if (isset($input['email']) && trim($input['email']) !== '') {
+            $users[$userIndex]['email'] = trim($input['email']);
+        }
+
+        if (isset($input['role'])) {
+            $validRoles = ['participant', 'organizer', 'admin'];
+            if (in_array($input['role'], $validRoles)) {
+                $users[$userIndex]['role'] = $input['role'];
             } else {
-                Response::send(400, ["message" => "Ruolo non valido."]);
+                Response::send(400, ["message" => "Invalid role."]);
             }
         }
 
@@ -86,22 +122,27 @@ class UserController {
         $updatedUser = $users[$userIndex];
         unset($updatedUser['password']);
 
-        Response::send(200, ["message" => "Utente aggiornato", "user" => $updatedUser]);
+        Response::send(200, [
+            "message" => "User updated successfully.",
+            "user" => $updatedUser
+        ]);
     }
 
     public function delete($id) {
-        if (!$id) Response::send(400, ["message" => "ID utente mancante."]);
+        if (!$id) {
+            Response::send(400, ["message" => "Missing user ID."]);
+        }
 
         $users = $this->storage->read();
-        $filteredUsers = array_filter($users, function($u) use ($id) {
-            return $u['id'] !== $id;
+        $filteredUsers = array_filter($users, function($user) use ($id) {
+            return $user['id'] !== $id;
         });
 
         if (count($filteredUsers) === count($users)) {
-            Response::send(404, ["message" => "Utente non trovato."]);
+            Response::send(404, ["message" => "User not found."]);
         }
 
         $this->storage->write(array_values($filteredUsers));
-        Response::send(200, ["message" => "Utente eliminato."]);
+        Response::send(200, ["message" => "User deleted successfully."]);
     }
 }
