@@ -149,8 +149,9 @@ db/seed/m2_sample_data.sql        sample data, loaded by hand
 
 1. **`cancelled` status.** `001_schema.sql` has no `cancelled`, but FR-E2 requires it → added in a separate
    `003_m2_event_status.sql` (001 untouched to avoid conflicts). Module 3 is not affected (it lists only `published`).
-2. **`GET /api/categories`.** Owned by Module 2 in the architecture, but the Module 3 PR also defines it.
-   Both return `[{id, name}]` ordered by name, so one of the two handlers can simply be removed at merge time.
+2. **`GET /api/categories`.** Owned by Module 2 in the architecture, but Module 3 (PR #1) also defined it.
+   Both returned `[{id, name}]` ordered by name; when merging main, the Module 3 handler was removed from
+   `index.php` and the route is served by Module 2. The Module 3 frontend and tests are unchanged and still pass.
 3. **Catalogue paths.** The architecture planned `/api/catalog/events`; Module 3 uses `GET /api/events`.
    Module 2 only uses POST / PUT / DELETE on `/api/events…`, so there is no route clash either way.
 4. **AuthGuard.** Module 1 has no working AuthGuard yet → own interface + mock. Assumed session key: `$_SESSION['user_id']`.

@@ -31,27 +31,27 @@ INSERT INTO events (organizer_id, category_id, title, description, presenter, ve
 SELECT u.id, c.id, s.title, s.description, s.presenter, s.venue, s.starts_at, s.ends_at, s.capacity, s.status
 FROM (
     SELECT 'm2.organizer1@eduevent.test' AS email, 'Workshop' AS category,
-           '[M2] Git for beginners' AS title,
+           'Git for beginners (M2 sample)' AS title,
            'Branches, commits and pull requests explained step by step.' AS description,
            'Olivia Organizer' AS presenter, 'Room A1, Building 15' AS venue,
            '2027-03-10 10:00:00' AS starts_at, '2027-03-10 12:00:00' AS ends_at, 30 AS capacity, 'draft' AS status
     UNION ALL SELECT 'm2.organizer1@eduevent.test', 'Seminar',
-           '[M2] Research methods seminar', 'How to plan and report a small research project.',
+           'Research methods seminar (M2 sample)', 'How to plan and report a small research project.',
            'Prof. Jan Kowalski', 'Lecture Hall 3', '2027-03-17 14:00:00', '2027-03-17 16:00:00', 80, 'draft'
     UNION ALL SELECT 'm2.organizer1@eduevent.test', 'Conference',
-           '[M2] Student Science Day 2027', 'Short talks by student research groups.',
+           'Student Science Day 2027 (M2 sample)', 'Short talks by student research groups.',
            'Student Council', 'Main Auditorium', '2027-04-22 09:00:00', '2027-04-22 17:00:00', 200, 'published'
     UNION ALL SELECT 'm2.organizer1@eduevent.test', 'Hackathon',
-           '[M2] Green Campus Hackathon', '24-hour hackathon on sustainable campus ideas.',
+           'Green Campus Hackathon (M2 sample)', '24-hour hackathon on sustainable campus ideas.',
            'IT Club', 'Innovation Hub', '2027-05-08 09:00:00', '2027-05-09 09:00:00', 60, 'published'
     UNION ALL SELECT 'm2.organizer1@eduevent.test', 'Workshop',
-           '[M2] Docker basics (cancelled)', 'Cancelled because the room was not available.',
+           'Docker basics (cancelled) (M2 sample)', 'Cancelled because the room was not available.',
            'Olivia Organizer', 'Lab B12', '2027-02-24 10:00:00', '2027-02-24 13:00:00', 25, 'cancelled'
     UNION ALL SELECT 'm2.organizer1@eduevent.test', 'Seminar',
-           '[M2] Autumn colloquium 2026 (archived)', 'Finished event kept for the history.',
+           'Autumn colloquium 2026 (archived) (M2 sample)', 'Finished event kept for the history.',
            'Department Faculty', 'Lecture Hall 1', '2026-10-15 10:00:00', '2026-10-15 12:00:00', 100, 'archived'
     UNION ALL SELECT 'm2.organizer2@eduevent.test', 'Workshop',
-           '[M2] Intro to UML (other organizer)', 'Owned by organizer 2 – organizer 1 must not be able to change it.',
+           'Intro to UML (other organizer) (M2 sample)', 'Owned by organizer 2 – organizer 1 must not be able to change it.',
            'Oscar Organizer', 'Room C4', '2027-03-03 12:00:00', '2027-03-03 14:00:00', 40, 'draft'
 ) AS s
 JOIN users u ON u.email = s.email
