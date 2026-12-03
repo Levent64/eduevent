@@ -25,7 +25,7 @@ const Register = () => {
       <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-xl space-y-6 border border-gray-100">
         <div>
           <h2 className="text-center text-3xl font-extrabold text-gray-900">
-            Crea un Account
+            Create an Account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
             Join us in just a few seconds
@@ -41,7 +41,7 @@ const Register = () => {
               onChange={handleChange}
               required
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-              placeholder="Mario Rossi"
+              placeholder="John Doe"
             />
           </div>
 
@@ -53,7 +53,7 @@ const Register = () => {
               onChange={handleChange}
               required
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-              placeholder="mario@esempio.com"
+              placeholder="john@example.com"
             />
           </div>
 
@@ -75,14 +75,14 @@ const Register = () => {
             disabled={loading}
             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50"
           >
-            {loading ? 'Registrazione...' : 'Registrati'}
+            {loading ? 'Registering...' : 'Register'}
           </button>
         </form>
 
         <p className="text-center text-sm text-gray-600">
           Already an account?{' '}
           <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Accedi
+            Log in
           </Link>
         </p>
       </div>

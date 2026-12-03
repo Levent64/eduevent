@@ -32,12 +32,12 @@ const Profile = () => {
 
             <div className="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-gray-50 p-4 rounded-xl">
-                <p className="text-xs text-gray-500 font-medium">ID Utente</p>
+                <p className="text-xs text-gray-500 font-medium">User ID</p>
                 <p className="text-sm font-semibold text-gray-800">{user?.id}</p>
               </div>
               <div className="bg-gray-50 p-4 rounded-xl">
-                <p className="text-xs text-gray-500 font-medium">Stato Account</p>
-                <p className="text-sm font-semibold text-green-600">Attivo</p>
+                <p className="text-xs text-gray-500 font-medium">Account Status</p>
+                <p className="text-sm font-semibold text-green-600">Active</p>
               </div>
             </div>
           </div>

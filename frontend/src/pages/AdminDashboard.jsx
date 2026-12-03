@@ -158,10 +158,10 @@ export const AdminDashboard = () => {
                           type="button"
                           disabled={isSelf || isBusy}
                           onClick={() => handleDeleteUser(u)}
-                          title={isSelf ? 'Non puoi eliminare il tuo account' : 'Elimina utente'}
+                          title={isSelf ? 'You cannot delete your own account' : 'Delete user'}
                           className="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg border border-red-200 transition disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          {isBusy ? 'Attendere...' : 'Elimina'}
+                          {isBusy ? 'Please wait...' : 'Delete'}
                         </button>
                       </td>
                     </tr>

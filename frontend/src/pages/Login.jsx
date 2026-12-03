@@ -30,10 +30,10 @@ const Login = () => {
       <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-xl space-y-6 border border-gray-100">
         <div>
           <h2 className="text-center text-3xl font-extrabold text-gray-900">
-            Bentornato
+            Welcome back
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Inserisci le tue credenziali per accedere
+            Enter your credentials to log in
           </p>
         </div>
 
@@ -54,7 +54,7 @@ const Login = () => {
               onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
-              placeholder="nome@esempio.com"
+              placeholder="name@example.com"
             />
           </div>
 
@@ -77,14 +77,14 @@ const Login = () => {
             disabled={loading}
             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50"
           >
-            {loading ? 'Accesso in corso...' : 'Login'}
+            {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
 
         <p className="text-center text-sm text-gray-600">
-          Non hai un account?{' '}
+          Don't have an account?{' '}
           <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Registrati qui
+            Register here
           </Link>
         </p>
       </div>
