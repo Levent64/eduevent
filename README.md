@@ -46,3 +46,8 @@ To recreate the database from scratch: `docker compose down && rm -rf db/data &&
 - SQL queries only go through PDO with prepared statements.
 - Role-based access control (admin, organizer, participant) is enforced on the backend for every protected route.
 - Never commit `.env`.
+
+## Module 2 – Event management
+
+Endpoints, status rules, test commands and the development login (`EVENTS_AUTH_MODE=mock`)
+are described in [`docs/module-2-events.md`](docs/module-2-events.md).

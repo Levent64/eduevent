@@ -40,10 +40,18 @@ $router->add('GET', '/api/health', function (): void {
     Router::json(['status' => 'ok']);
 });
 
-// Reference data for catalog filters
-$router->add('GET', '/api/categories', function () use ($catalogService): void {
-    Router::json($catalogService->getCategories());
-});
+// --- Module 1: user management and authorization (to be implemented) ---
+// POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET/PUT /api/users/me
+
+// --- Module 2: event management (backend/src/Modules/Events, routes listed in docs/module-2-events.md) ---
+// POST /api/events, PUT|DELETE /api/events/{id}, POST /api/events/{id}/publish|cancel|archive,
+// GET /api/organizer/events, GET|POST /api/categories, PUT|DELETE /api/categories/{id}
+require_once __DIR__ . '/../src/Modules/Events/bootstrap.php';
+\EduEvent\Modules\Events\EventsModule::register($router, static fn (): PDO => Database::connection());
+
+// --- Module 3: catalog, search, filtering ---
+// Reference data for catalog filters.
+// GET /api/categories is served by Module 2 (owner of the categories table, same [{id, name}] JSON).
 
 $router->add('GET', '/api/organizers', function () use ($catalogService): void {
     Router::json($catalogService->getOrganizers());

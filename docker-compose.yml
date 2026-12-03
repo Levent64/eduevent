@@ -26,6 +26,9 @@ services:
       DB_NAME: ${MYSQL_DATABASE}
       DB_USER: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
+      # Module 2: "mock" = development login until Module 1 is merged (see docs/module-2-events.md)
+      EVENTS_AUTH_MODE: ${EVENTS_AUTH_MODE:-session}
+      EVENTS_MOCK_USER: ${EVENTS_MOCK_USER:-m2.organizer1@eduevent.test}
     volumes:
       - ./backend:/var/www/html
     ports:
