@@ -61,14 +61,23 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
+  const updateCurrentUser = (updatedFields) => {
+    setUser((prev) => {
+      if (!prev) return null;
+      const nextUser = { ...prev, ...updatedFields };
+      localStorage.setItem('user', JSON.stringify(nextUser));
+      return nextUser;
+    });
+  };
+
   const logout = () => {
     localStorage.removeItem('user');
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
-    {children}
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateCurrentUser }}>
+      {children}
     </AuthContext.Provider>
   );
 };

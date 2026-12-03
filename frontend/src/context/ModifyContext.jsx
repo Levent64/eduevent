@@ -34,27 +34,31 @@ export const ModifyProvider = ({ children }) => {
     fetchUsers();
   }, [fetchUsers]);
 
-  const updateUserRole = async (userId, role) => {
+  const updateUser = async (userId, updatedData) => {
     const response = await fetch(`${API_URL}/users/${userId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ role }),
+      body: JSON.stringify(updatedData),
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || 'Failed to update user role.');
+      throw new Error(data.message || 'Failed to update user.');
     }
 
+    const updatedFields = data.user || updatedData;
+
     setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, ...(data.user || { role }) } : u))
+      prev.map((u) => (u.id === userId ? { ...u, ...updatedFields } : u))
     );
 
-    return data.user;
+    return updatedFields;
   };
+
+  const updateUserRole = (userId, role) => updateUser(userId, { role });
 
   const deleteUser = async (userId) => {
     const response = await fetch(`${API_URL}/users/${userId}`, {
@@ -77,6 +81,7 @@ export const ModifyProvider = ({ children }) => {
         loading,
         error,
         fetchUsers,
+        updateUser,
         updateUserRole,
         deleteUser,
       }}
