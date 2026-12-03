@@ -1,17 +1,35 @@
-# EduEvent frontend (React)
+# EduEvent Frontend (React + Vite)
 
-The React project has not been generated yet. From this folder:
+Frontend application for EduEvent, implemented using React 18, Vite, and React Router v6.
 
-```bash
-npm create vite@latest . -- --template react
-npm install
-npm install react-router-dom
-npm run dev
-```
+## Getting Started
 
-The dev server runs on http://localhost:5173 and calls the PHP API at http://localhost:8080/api
-(CORS is already allowed for this origin on the backend).
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-Pages to plan for modules 1 to 3: sign up / log in / profile (module 1),
-event creation and editing form (module 2), catalog with search, filters
-and event details (module 3).
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
+   The application runs on `http://localhost:5173` and communicates with the backend API at `http://localhost:8080/api` (CORS is configured for this origin).
+
+3. Run automated frontend tests:
+   ```bash
+   npm test
+   ```
+
+4. Build for production:
+   ```bash
+   npm run build
+   ```
+
+## Implemented Components (Module 3)
+
+- `src/components/EventCatalog.jsx`: Main catalog view with responsive grid, loading skeletons, error/empty states, and search/filter synchronization.
+- `src/components/EventCard.jsx`: Summary card for each event displaying category badge, title, schedule, venue, organizer, and seat availability.
+- `src/components/EventSearch.jsx`: Debounced keyword search input with instant clear action.
+- `src/components/EventFilters.jsx`: Filter sidebar supporting category, organizer, location, date range, seat availability, sorting, and clear-all actions.
+- `src/components/EventDetails.jsx`: Full event view detailing schedule, presenter, location, organizer contact, capacity, and status, with graceful handling of 400, 403, and 404 errors.
+- `src/api.js`: Centralized API client with `AbortController` cancellation to prevent race conditions during rapid filter adjustments.
