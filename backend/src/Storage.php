@@ -2,8 +2,8 @@
 class Storage {
     private $file;
 
-    public function __construct($file = 'users.json') {
-        $this->file = $file;
+    public function __construct($file = null) {
+        $this->file = $file ?? __DIR__ . '/users.json';
     }
 
     public function read() {
@@ -13,6 +13,10 @@ class Storage {
     }
 
     public function write($data) {
-        file_put_contents($this->file, json_encode($data, JSON_PRETTY_PRINT));
+        return file_put_contents(
+            $this->file,
+            json_encode($data, JSON_PRETTY_PRINT),
+            LOCK_EX
+        ) !== false;
     }
 }

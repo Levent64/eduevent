@@ -1,12 +1,12 @@
 <?php
-require_once 'Storage.php';
-require_once 'Response.php';
+require_once __DIR__ . '/Storage.php';
+require_once __DIR__ . '/Response.php';
 
 class UserController {
     private $storage;
 
     public function __construct() {
-        $this->storage = new Storage('users.json');
+        $this->storage = new Storage(__DIR__ . '/users.json');
     }
 
     public function login($input) {

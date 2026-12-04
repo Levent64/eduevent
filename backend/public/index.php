@@ -1,6 +1,6 @@
 <?php
-require_once 'Response.php';
-require_once 'UserController.php';
+require_once __DIR__ . '/../src/Response.php';
+require_once __DIR__ . '/../src/UserController.php';
 
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: *");
@@ -16,8 +16,13 @@ $method = $_SERVER['REQUEST_METHOD'];
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $uri = explode('/', trim($uri, '/'));
 
-$endpoint = $uri[0] ?? '';
-$id = $uri[1] ?? null;
+if (($uri[0] ?? '') !== 'api') {
+    Response::send(404, ["message" => "Not found. API routes start with /api."]);
+    exit();
+}
+
+$endpoint = $uri[1] ?? '';
+$id = $uri[2] ?? null;
 
 $controller = new UserController();
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
@@ -32,7 +37,8 @@ if ($endpoint === 'login') {
 }
 
 if ($endpoint !== 'users') {
-    Response::send(404, ["message" => "Endpoint not found. Use /users or /login."]);
+    Response::send(404, ["message" => "Endpoint not found. Use /api/users or /api/login."]);
+    exit();
 }
 
 switch ($method) {
