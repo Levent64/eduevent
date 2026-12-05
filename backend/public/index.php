@@ -49,6 +49,12 @@ $router->add('GET', '/api/health', function (): void {
 require_once __DIR__ . '/../src/Modules/Events/bootstrap.php';
 \EduEvent\Modules\Events\EventsModule::register($router, static fn (): PDO => Database::connection());
 
+// --- Module 4: participant registration and waiting list (backend/src/Modules/Registrations, docs/module-4-registrations.md) ---
+// POST /api/events/{id}/registrations, GET /api/events/{id}/registrations/me, GET /api/events/{id}/seats,
+// GET /api/events/{id}/waiting-list, DELETE /api/registrations/{id}, GET /api/users/me/registrations
+require_once __DIR__ . '/../src/Modules/Registrations/bootstrap.php';
+\EduEvent\Modules\Registrations\RegistrationsModule::register($router, static fn (): PDO => Database::connection());
+
 // --- Module 3: catalog, search, filtering ---
 // Reference data for catalog filters.
 // GET /api/categories is served by Module 2 (owner of the categories table, same [{id, name}] JSON).
