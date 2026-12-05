@@ -4,10 +4,12 @@ Frontend application for EduEvent, implemented using React 18, Vite, and React R
 
 ## Getting Started
 
-1. Install dependencies:
+1. Install dependencies and create the local configuration:
    ```bash
    npm install
+   cp .env.example .env
    ```
+   `VITE_API_URL` in `.env` is the base URL of the backend API (default: `http://localhost:8080/api`).
 
 2. Start the development server:
    ```bash

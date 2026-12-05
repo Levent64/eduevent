@@ -1,84 +1,98 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import { apiRequest } from '../services/apiClient';
 
 const AuthContext = createContext();
-const API_URL = import.meta.env.VITE_API_URL;
-
-console.log(API_URL);
+const STORAGE_KEY = 'eduevent_session';
 
 export const useAuth = () => useContext(AuthContext);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+const loadSession = () => {
+  try {
+    const session = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return session?.token && session?.user ? session : null;
+  } catch {
+    return null;
+  }
+};
 
-  useEffect(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem('user');
-      }
-    }
-    setLoading(false);
+const saveSession = (session) => {
+  if (session) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  } else {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+};
+
+export const AuthProvider = ({ children }) => {
+  const [session, setSession] = useState(loadSession);
+  const [loading, setLoading] = useState(() => loadSession() !== null);
+
+  const token = session?.token ?? null;
+  const user = session?.user ?? null;
+
+  const startSession = (data) => {
+    const next = { token: data.token, user: data.user };
+    saveSession(next);
+    setSession(next);
+    return next.user;
+  };
+
+  const logout = useCallback(() => {
+    saveSession(null);
+    setSession(null);
   }, []);
 
+  const authRequest = useCallback(
+    async (path, options = {}) => {
+      try {
+        return await apiRequest(path, { ...options, token });
+      } catch (err) {
+        if (err.status === 401) logout();
+        throw err;
+      }
+    },
+    [token, logout]
+  );
+
+  useEffect(() => {
+    const stored = loadSession();
+    if (!stored) return;
+
+    apiRequest('/me', { token: stored.token })
+      .then((freshUser) => {
+        const next = { token: stored.token, user: freshUser };
+        saveSession(next);
+        setSession(next);
+      })
+      .catch((err) => {
+        if (err.status === 401) logout();
+      })
+      .finally(() => setLoading(false));
+  }, [logout]);
+
   const login = async (email, password) => {
-    const response = await fetch(`${API_URL}/login`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Invalid email or password.');
-    }
-
-    setUser(data.user);
-    localStorage.setItem('user', JSON.stringify(data.user));
-    return data.user;
+    const data = await apiRequest('/login', { method: 'POST', body: { email, password } });
+    return startSession(data);
   };
 
   const register = async (userData) => {
-    const response = await fetch(`${API_URL}/users`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(userData),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Registration failed.');
-    }
-
-    setUser(data.user);
-    localStorage.setItem('user', JSON.stringify(data.user));
-    return data.user;
+    const data = await apiRequest('/users', { method: 'POST', body: userData });
+    return startSession(data);
   };
 
   const updateCurrentUser = (updatedFields) => {
-    setUser((prev) => {
+    setSession((prev) => {
       if (!prev) return null;
-      const nextUser = { ...prev, ...updatedFields };
-      localStorage.setItem('user', JSON.stringify(nextUser));
-      return nextUser;
+      const next = { ...prev, user: { ...prev.user, ...updatedFields } };
+      saveSession(next);
+      return next;
     });
   };
 
-  const logout = () => {
-    localStorage.removeItem('user');
-    setUser(null);
-  };
-
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateCurrentUser }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, login, register, logout, updateCurrentUser, authRequest }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useModify } from '../context/ModifyContext';
+import { fullName } from '../services/apiClient';
 
 const VALID_ROLES = [
   { value: 'participant', label: 'Participant' },
@@ -32,7 +33,7 @@ export const AdminDashboard = () => {
 
   const handleDeleteUser = async (targetUser) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete user "${targetUser.name}" (${targetUser.email})?`
+      `Are you sure you want to delete user "${fullName(targetUser)}" (${targetUser.email})?`
     );
     if (!confirmed) return;
 
@@ -42,7 +43,7 @@ export const AdminDashboard = () => {
 
     try {
       await deleteUser(targetUser.id);
-      setStatusMessage(`User "${targetUser.name}" deleted.`);
+      setStatusMessage(`User "${fullName(targetUser)}" deleted.`);
     } catch (err) {
       setActionError(err.message || 'Error during the user delete.');
     } finally {
@@ -131,7 +132,7 @@ export const AdminDashboard = () => {
                   return (
                     <tr key={u.id} className="hover:bg-gray-50 transition">
                       <td className="px-6 py-4 font-medium text-gray-900">
-                        {u.name}
+                        {fullName(u)}
                         {isSelf && (
                           <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
                             You

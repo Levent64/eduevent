@@ -33,6 +33,24 @@ docs/       Documentation deliverables (UML, mockups, tests, report)
 
 To recreate the database from scratch: `docker compose down && rm -rf db/data && docker compose up -d`.
 
+## API (module 1)
+
+Protected routes expect the token returned by login: `Authorization: Bearer <token>`.
+
+| Method | Route | Access |
+|---|---|---|
+| POST | `/api/users` | Public. Registers a participant, returns `token` + `user` |
+| POST | `/api/login` | Public. Returns `token` + `user` |
+| GET | `/api/me` | Logged-in user |
+| GET | `/api/users` | Admin |
+| GET | `/api/users/{id}` | Admin, or the user themselves |
+| PUT | `/api/users/{id}` | Admin, or the user themselves (`first_name`, `last_name`, `email`). Changing `role` is admin-only. `409` if the email is taken |
+| DELETE | `/api/users/{id}` | Admin |
+
+A development admin is seeded by `db/init/003_dev_admin.sql`: `admin@eduevent.local` / `Admin123!`.
+
+Tests: `docker compose exec backend php tests/UserApiTest.php`
+
 ## Git workflow
 
 - `main` is protected: all changes go through pull requests reviewed by at least one person.
@@ -44,5 +62,6 @@ To recreate the database from scratch: `docker compose down && rm -rf db/data &&
 
 - Passwords are hashed with `password_hash()` / `password_verify()`.
 - SQL queries only go through PDO with prepared statements.
+- Login returns a signed token (HS256, 8 hours) and the user's role is re-read from the database on every request.
 - Role-based access control (admin, organizer, participant) is enforced on the backend for every protected route.
 - Never commit `.env`.

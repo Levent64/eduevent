@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useModify } from '../context/ModifyContext';
+import { fullName } from '../services/apiClient';
 
 const Profile = () => {
-  const { user, updateCurrentUser } = useAuth();
+  const { user } = useAuth();
   const { updateUser } = useModify();
 
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '' });
+  const [formData, setFormData] = useState({ first_name: '', last_name: '', email: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -15,7 +16,8 @@ const Profile = () => {
   useEffect(() => {
     if (user) {
       setFormData({
-        name: user.name || '',
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
         email: user.email || '',
       });
     }
@@ -28,7 +30,8 @@ const Profile = () => {
 
   const handleCancel = () => {
     setFormData({
-      name: user?.name || '',
+      first_name: user?.first_name || '',
+      last_name: user?.last_name || '',
       email: user?.email || '',
     });
     setError('');
@@ -42,10 +45,7 @@ const Profile = () => {
     setSuccess('');
 
     try {
-      const updated = await updateUser(user.id, formData);
-      if (updateCurrentUser) {
-        updateCurrentUser(updated);
-      }
+      await updateUser(user.id, formData);
       setSuccess('Profile updated successfully.');
       setIsEditing(false);
     } catch (err) {
@@ -55,7 +55,7 @@ const Profile = () => {
     }
   };
 
-  const displayInitial = (isEditing ? formData.name : user?.name)?.charAt(0)?.toUpperCase() || 'U';
+  const displayInitial = (isEditing ? formData.first_name : user?.first_name)?.charAt(0)?.toUpperCase() || 'U';
 
   return (
     <div className="max-w-3xl mx-auto py-10 px-4">
@@ -85,19 +85,35 @@ const Profile = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      Full Name
+                      First Name
                     </label>
                     <input
                       type="text"
-                      name="name"
-                      value={formData.name}
+                      name="first_name"
+                      value={formData.first_name}
                       onChange={handleChange}
                       required
+                      maxLength="80"
                       disabled={saving}
                       className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      Last Name
+                    </label>
+                    <input
+                      type="text"
+                      name="last_name"
+                      value={formData.last_name}
+                      onChange={handleChange}
+                      required
+                      maxLength="80"
+                      disabled={saving}
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
                     <label className="block text-xs font-medium text-gray-600 mb-1">
                       Email Address
                     </label>
@@ -134,7 +150,7 @@ const Profile = () => {
             ) : (
               <div className="flex justify-between items-start gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-900">{user?.name}</h1>
+                  <h1 className="text-2xl font-bold text-gray-900">{fullName(user)}</h1>
                   <p className="text-sm text-gray-500">{user?.email}</p>
                 </div>
                 <div className="flex items-center gap-3">

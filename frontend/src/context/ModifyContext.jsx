@@ -1,75 +1,55 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import { useAuth } from './AuthContext';
 
 const ModifyContext = createContext();
-const API_URL = import.meta.env.VITE_API_URL;
 
 export const useModify = () => useContext(ModifyContext);
 
 export const ModifyProvider = ({ children }) => {
+  const { user, authRequest, updateCurrentUser } = useAuth();
+  const isAdmin = user?.role === 'admin';
+
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // The user list is admin-only on the server.
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError('');
 
     try {
-      const response = await fetch(`${API_URL}/users`);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to load users.');
-      }
-
+      const data = await authRequest('/users');
       setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message || 'Unable to connect to the server.');
+      setError(err.message || 'Failed to load users.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [authRequest]);
 
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    if (isAdmin) {
+      fetchUsers();
+    } else {
+      setUsers([]);
+      setError('');
+    }
+  }, [isAdmin, fetchUsers]);
 
   const updateUser = async (userId, updatedData) => {
-    const response = await fetch(`${API_URL}/users/${userId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(updatedData),
-    });
+    const data = await authRequest(`/users/${userId}`, { method: 'PUT', body: updatedData });
 
-    const data = await response.json();
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...data.user } : u)));
+    if (userId === user?.id) updateCurrentUser(data.user);
 
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to update user.');
-    }
-
-    const updatedFields = data.user || updatedData;
-
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, ...updatedFields } : u))
-    );
-
-    return updatedFields;
+    return data.user;
   };
 
   const updateUserRole = (userId, role) => updateUser(userId, { role });
 
   const deleteUser = async (userId) => {
-    const response = await fetch(`${API_URL}/users/${userId}`, {
-      method: 'DELETE',
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to delete user.');
-    }
+    await authRequest(`/users/${userId}`, { method: 'DELETE' });
 
     setUsers((prev) => prev.filter((u) => u.id !== userId));
   };

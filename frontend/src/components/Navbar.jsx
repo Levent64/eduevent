@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { fullName } from '../services/apiClient';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -43,7 +44,7 @@ const Navbar = () => {
             {user ? (
               <div className="flex items-center space-x-4">
                 <span className="text-sm font-medium text-gray-700">
-                  {user.name}
+                  {fullName(user)}
                 </span>
                 <button
                   onClick={handleLogout}
