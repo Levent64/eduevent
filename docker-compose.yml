@@ -12,7 +12,7 @@ services:
       - ./db/data:/var/lib/mysql
       - ./db/init:/docker-entrypoint-initdb.d:ro
     ports:
-      - "3306:3306"
+    - "3307:3306"
 
   backend:
     build: ./backend
@@ -26,6 +26,11 @@ services:
       DB_NAME: ${MYSQL_DATABASE}
       DB_USER: ${MYSQL_USER}
       DB_PASSWORD: ${MYSQL_PASSWORD}
+      # Module 1: secret used to sign login tokens (required)
+      AUTH_SECRET: ${AUTH_SECRET}
+      # Module 2/4: "token" = Module 1 login (default); "mock" = development only (see docs/module-2-events.md)
+      EVENTS_AUTH_MODE: ${EVENTS_AUTH_MODE:-token}
+      EVENTS_MOCK_USER: ${EVENTS_MOCK_USER:-m2.organizer1@eduevent.test}
     volumes:
       - ./backend:/var/www/html
     ports:
@@ -34,6 +39,7 @@ services:
   phpmyadmin:
     image: phpmyadmin:5
     container_name: eduevent-pma
+    restart: unless-stopped
     depends_on:
       - db
     environment:

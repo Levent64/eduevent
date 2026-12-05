@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fullName } from '../services/apiClient';
+import { EVENTS_PATHS } from '../modules/events/paths';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -17,9 +18,25 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           <div className="flex items-center space-x-8">
-            <span className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+            <Link to="/" className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
               EduEvent
-            </span>
+            </Link>
+            <div className="flex space-x-4">
+              <Link
+                to="/events"
+                className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Catalog
+              </Link>
+              {(user?.role === 'organizer' || user?.role === 'admin') && (
+                <Link
+                  to={EVENTS_PATHS.dashboard}
+                  className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                >
+                  My events
+                </Link>
+              )}
+            </div>
             {user && (
               <div className="flex space-x-4">
                 <Link
@@ -34,6 +51,14 @@ const Navbar = () => {
                     className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
                   >
                     Admin Dashboard
+                  </Link>
+                )}
+                {user.role === 'admin' && (
+                  <Link
+                    to={EVENTS_PATHS.categories}
+                    className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                  >
+                    Categories
                   </Link>
                 )}
               </div>

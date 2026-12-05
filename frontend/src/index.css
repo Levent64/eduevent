@@ -1,1 +1,4 @@
+/* Module 1 pages use Tailwind utilities. Module 3 (catalog) uses its own classes in styles/catalog.css.
+   The catalog CSS is placed in the "components" layer so Tailwind utilities always win over its global reset. */
 @import "tailwindcss";
+@import "./styles/catalog.css" layer(components);

@@ -23,7 +23,7 @@ final class Database
             self::$pdo = new PDO(
                 $dsn,
                 getenv('DB_USER') ?: 'eduevent',
-                getenv('DB_PASSWORD') ?: ' ',
+                getenv('DB_PASSWORD') ?: '',
                 [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

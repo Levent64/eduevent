@@ -47,7 +47,7 @@ Protected routes expect the token returned by login: `Authorization: Bearer <tok
 | PUT | `/api/users/{id}` | Admin, or the user themselves (`first_name`, `last_name`, `email`). Changing `role` is admin-only. `409` if the email is taken |
 | DELETE | `/api/users/{id}` | Admin |
 
-A development admin is seeded by `db/init/003_dev_admin.sql`: `admin@eduevent.local` / `Admin123!`.
+A development admin is seeded by `db/init/006_m1_dev_admin.sql`: `admin@eduevent.local` / `Admin123!`.
 
 Tests: `docker compose exec backend php tests/UserApiTest.php`
 
@@ -65,3 +65,8 @@ Tests: `docker compose exec backend php tests/UserApiTest.php`
 - Login returns a signed token (HS256, 8 hours) and the user's role is re-read from the database on every request.
 - Role-based access control (admin, organizer, participant) is enforced on the backend for every protected route.
 - Never commit `.env`.
+
+## Module 2 – Event management
+
+Endpoints, status rules, test commands and the development login (`EVENTS_AUTH_MODE=mock`)
+are described in [`docs/module-2-events.md`](docs/module-2-events.md).
