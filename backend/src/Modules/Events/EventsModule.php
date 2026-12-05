@@ -6,7 +6,7 @@ namespace EduEvent\Modules\Events;
 use Closure;
 use EduEvent\Modules\Events\Auth\AuthGuardInterface;
 use EduEvent\Modules\Events\Auth\MockAuthGuard;
-use EduEvent\Modules\Events\Auth\SessionAuthGuard;
+use EduEvent\Modules\Events\Auth\TokenAuthGuard;
 use EduEvent\Modules\Events\Controller\CategoryController;
 use EduEvent\Modules\Events\Controller\EventController;
 use EduEvent\Modules\Events\Exception\HttpException;
@@ -27,7 +27,7 @@ use PDO;
  */
 final class EventsModule
 {
-    /** EVENTS_AUTH_MODE=mock enables the development guard; anything else uses the session. */
+    /** EVENTS_AUTH_MODE=mock enables the development guard; anything else uses Module 1's token login. */
     public const AUTH_MODE_ENV = 'EVENTS_AUTH_MODE';
     public const MOCK_USER_ENV = 'EVENTS_MOCK_USER';
     public const DEFAULT_MOCK_USER = 'm2.organizer1@eduevent.test';
@@ -91,14 +91,14 @@ final class EventsModule
         ));
     }
 
-    /** Selects the guard. When Module 1 is merged, return its AuthGuard adapter here. */
+    /** Selects the guard: Module 1's token login, or the development mock when EVENTS_AUTH_MODE=mock. */
     public static function authGuard(PDO $pdo): AuthGuardInterface
     {
         if (getenv(self::AUTH_MODE_ENV) === 'mock') {
             $email = getenv(self::MOCK_USER_ENV) ?: self::DEFAULT_MOCK_USER;
             return new MockAuthGuard($pdo, $email);
         }
-        return new SessionAuthGuard($pdo);
+        return new TokenAuthGuard($pdo);
     }
 
     /**

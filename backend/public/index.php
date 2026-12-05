@@ -14,6 +14,9 @@ spl_autoload_register(function (string $class): void {
 require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/Router.php';
 require_once __DIR__ . '/../src/EventCatalogService.php';
+require_once __DIR__ . '/../src/Response.php';
+require_once __DIR__ . '/../src/Auth.php';
+require_once __DIR__ . '/../src/UserController.php';
 
 use EduEvent\Database;
 use EduEvent\EventAccessDeniedException;
@@ -40,8 +43,27 @@ $router->add('GET', '/api/health', function (): void {
     Router::json(['status' => 'ok']);
 });
 
-// --- Module 1: user management and authorization (to be implemented) ---
-// POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET/PUT /api/users/me
+// --- Module 1: user management and authorization (backend/src/UserController.php, backend/src/Auth.php) ---
+// Protected routes expect "Authorization: Bearer <token>" (token returned by login / register).
+$jsonBody = static function (): array {
+    $input = json_decode(file_get_contents('php://input') ?: '', true);
+    return is_array($input) ? $input : [];
+};
+$userId = static function (array $p): int {
+    $id = $p['id'] ?? '';
+    if (!ctype_digit($id)) {
+        Response::send(404, ['message' => 'User not found.']);
+    }
+    return (int) $id;
+};
+
+$router->add('POST', '/api/login', static fn () => (new UserController())->login($jsonBody()));
+$router->add('GET', '/api/me', static fn () => (new UserController())->me());
+$router->add('POST', '/api/users', static fn () => (new UserController())->create($jsonBody()));
+$router->add('GET', '/api/users', static fn () => (new UserController())->read(null));
+$router->add('GET', '/api/users/{id}', static fn (array $p) => (new UserController())->read($userId($p)));
+$router->add('PUT', '/api/users/{id}', static fn (array $p) => (new UserController())->update($userId($p), $jsonBody()));
+$router->add('DELETE', '/api/users/{id}', static fn (array $p) => (new UserController())->delete($userId($p)));
 
 // --- Module 2: event management (backend/src/Modules/Events, routes listed in docs/module-2-events.md) ---
 // POST /api/events, PUT|DELETE /api/events/{id}, POST /api/events/{id}/publish|cancel|archive,

@@ -7,13 +7,13 @@ export function listMyEvents({ status = '', scope = 'mine' } = {}) {
   if (status) params.set('status', status);
   if (scope === 'all') params.set('scope', 'all');
   const query = params.toString();
-  return apiRequest('GET', `/api/organizer/events${query ? `?${query}` : ''}`);
+  return apiRequest('GET', `/organizer/events${query ? `?${query}` : ''}`);
 }
 
-export const getEvent = (id) => apiRequest('GET', `/api/organizer/events/${id}`);
-export const createEvent = (data) => apiRequest('POST', '/api/events', data);
-export const updateEvent = (id, data) => apiRequest('PUT', `/api/events/${id}`, data);
-export const deleteEvent = (id) => apiRequest('DELETE', `/api/events/${id}`);
+export const getEvent = (id) => apiRequest('GET', `/organizer/events/${id}`);
+export const createEvent = (data) => apiRequest('POST', '/events', data);
+export const updateEvent = (id, data) => apiRequest('PUT', `/events/${id}`, data);
+export const deleteEvent = (id) => apiRequest('DELETE', `/events/${id}`);
 
 /** action: 'publish' | 'cancel' | 'archive' */
-export const changeEventStatus = (id, action) => apiRequest('POST', `/api/events/${id}/${action}`);
+export const changeEventStatus = (id, action) => apiRequest('POST', `/events/${id}/${action}`);

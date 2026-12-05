@@ -1,12 +1,21 @@
 // Module 2 – small fetch wrapper for the PHP API.
 //
-// VITE_API_URL              base URL of the API (default http://localhost:8080)
-// VITE_API_WITH_CREDENTIALS "true" sends the session cookie cross-origin. Turn it on
-//                           once Module 1's login exists AND the backend answers with
-//                           Access-Control-Allow-Credentials: true (not yet on main).
+// VITE_API_URL  base URL of the API, including /api (default http://localhost:8080/api) –
+//               same convention as Module 1 (services/apiClient.js) and Module 3 (api.js).
+// Authentication: Module 1's token ("Authorization: Bearer <token>"), read from the session
+// that AuthContext stores in localStorage.
 
-const BASE_URL = (import.meta.env?.VITE_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
-const CREDENTIALS = import.meta.env?.VITE_API_WITH_CREDENTIALS === 'true' ? 'include' : 'same-origin';
+const BASE_URL = (import.meta.env?.VITE_API_URL ?? 'http://localhost:8080/api').replace(/\/$/, '');
+const SESSION_KEY = 'eduevent_session'; // same key as context/AuthContext.jsx
+
+function authHeader() {
+  try {
+    const token = JSON.parse(localStorage.getItem(SESSION_KEY))?.token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
 
 export class ApiError extends Error {
   constructor(status, message, fieldErrors = {}) {
@@ -21,8 +30,10 @@ export async function apiRequest(method, path, body) {
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
-      credentials: CREDENTIALS,
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      headers: {
+        ...authHeader(),
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {

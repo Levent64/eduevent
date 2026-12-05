@@ -29,16 +29,11 @@ import ProtectedRoute from './components/ProtectedRoute'; // Module 1
 </Routes>
 ```
 
-Note: Module 1's current mock login uses the roles `admin` and `user`; the
-backend roles are `admin`, `organizer`, `participant`. Until that is aligned,
-the routes can be mounted without `ProtectedRoute` – the backend checks the
-role on every request anyway (401 / 403 are shown as messages).
+The routes are mounted in `src/App.jsx` behind Module 1's `ProtectedRoute`.
+Requests send Module 1's login token (`Authorization: Bearer <token>`).
 
 ## Configuration (`frontend/.env`)
 
 ```
-VITE_API_URL=http://localhost:8080
-# Only after Module 1's session login exists and the backend sends
-# Access-Control-Allow-Credentials: true
-VITE_API_WITH_CREDENTIALS=false
+VITE_API_URL=http://localhost:8080/api
 ```
