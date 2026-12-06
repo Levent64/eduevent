@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { fullName } from '../services/apiClient';
 import { EVENTS_PATHS } from '../modules/events/paths';
+import { REGISTRATIONS_PATHS } from '../modules/registrations/paths';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -28,6 +29,14 @@ const Navbar = () => {
               >
                 Catalog
               </Link>
+              {user?.role === 'participant' && (
+                <Link
+                  to={REGISTRATIONS_PATHS.mine}
+                  className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                >
+                  My registrations
+                </Link>
+              )}
               {(user?.role === 'organizer' || user?.role === 'admin') && (
                 <Link
                   to={EVENTS_PATHS.dashboard}

@@ -16,6 +16,9 @@ import { Unauthorized } from './pages/Unauthorized';
 // Module 2 – event management (pages exported by src/modules/events)
 import { organizerRoutes, adminRoutes } from './modules/events';
 
+// Module 4 – registrations and waiting list
+import { MyRegistrationsPage, WaitingListPage, REGISTRATIONS_PATHS } from './modules/registrations';
+
 // Module 3 – catalog, search, filtering
 import EventCatalog from './components/EventCatalog';
 import EventDetails from './components/EventDetails';
@@ -57,8 +60,14 @@ const App = () => (
               <Route path="/profile" element={<Profile />} />
             </Route>
 
-            {/* Organizers and admins: event management (M2) */}
+            {/* Participants: their registrations (M4) */}
+            <Route element={<ProtectedRoute allowedRoles={['participant']} />}>
+              <Route path={REGISTRATIONS_PATHS.mine} element={<MyRegistrationsPage />} />
+            </Route>
+
+            {/* Organizers and admins: event management (M2) and waiting lists (M4) */}
             <Route element={<ProtectedRoute allowedRoles={['organizer', 'admin']} />}>
+              <Route path={REGISTRATIONS_PATHS.waitingList()} element={<WaitingListPage />} />
               {organizerRoutes.map((r) => (
                 <Route key={r.path} path={r.path} element={r.element} />
               ))}

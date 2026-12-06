@@ -1,0 +1,34 @@
+/* Module 4 – registrations. All classes start with "m4-" so they never clash with the other modules. */
+
+.m4-page { max-width: 1000px; margin: 0 auto; padding: 24px 16px; font-family: system-ui, sans-serif; color: #1f2937; }
+.m4-page h1 { font-size: 1.6rem; margin: 0 0 12px; }
+.m4-muted { color: #6b7280; font-size: 0.9rem; }
+.m4-empty { padding: 32px; text-align: center; color: #6b7280; background: #f9fafb; border-radius: 8px; }
+
+.m4-button {
+  display: inline-block; padding: 8px 14px; border: 1px solid #d1d5db; border-radius: 6px;
+  background: #fff; color: #1f2937; font: inherit; font-size: 0.9rem; text-decoration: none; cursor: pointer;
+}
+.m4-button:hover:not(:disabled) { background: #f3f4f6; }
+.m4-button:disabled { opacity: 0.5; cursor: default; }
+.m4-button--small { padding: 4px 10px; font-size: 0.8rem; }
+.m4-button--primary { background: #4f46e5; border-color: #4f46e5; color: #fff; width: 100%; }
+.m4-button--primary:hover:not(:disabled) { background: #4338ca; }
+.m4-button--danger { border-color: #c0392b; color: #c0392b; }
+
+.m4-alert { padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; margin: 8px 0; }
+.m4-alert--error { background: #fdecea; color: #a12a1f; }
+.m4-alert--success { background: #e2f0d9; color: #3b5e25; }
+
+.m4-panel .m4-seats { margin: 0 0 8px; }
+.m4-panel .m4-status { margin: 8px 0; font-size: 0.95rem; }
+
+.m4-table-wrap { overflow-x: auto; }
+.m4-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.m4-table th { text-align: left; padding: 8px; background: #f3f4f6; font-weight: 600; white-space: nowrap; }
+.m4-table td { padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+.m4-table__title { font-weight: 600; }
+
+.m4-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.m4-badge--confirmed { background: #e2f0d9; color: #3b5e25; }
+.m4-badge--waitlisted { background: #fff3cd; color: #7a5b00; }
