@@ -33,6 +33,12 @@ docs/       Documentation deliverables (UML, mockups, tests, report)
 
 To recreate the database from scratch: `docker compose down && rm -rf db/data && docker compose up -d`.
 
+Troubleshooting (Linux): if `curl http://localhost:8080/api/health` gives `403 Forbidden ... unable to read htaccess`, or the
+`db` logs show `ls: cannot open directory '/docker-entrypoint-initdb.d/': Permission denied`, the project folder is not
+readable by the container users (folders in `rwxrwx---`). Set `DOCKER_UID=$(id -u)` and `DOCKER_GID=$(id -g)` in `.env`, then
+`docker compose down && sudo rm -rf db/data && docker compose up -d --build`.
+Node.js 20.19 or newer is needed for the frontend (`node -v`).
+
 ## API (module 1)
 
 Protected routes expect the token returned by login: `Authorization: Bearer <token>`.
