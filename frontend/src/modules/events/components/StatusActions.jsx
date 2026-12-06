@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { EVENTS_PATHS } from '../paths.js';
+import { REGISTRATIONS_PATHS } from '../../registrations/paths.js';
 
 const ACTION_FOR_STATUS = {
   published: { action: 'publish', label: 'Publish' },
@@ -15,6 +16,9 @@ const ACTION_FOR_STATUS = {
 export default function StatusActions({ event, busy, onStatusChange, onDelete }) {
   return (
     <div className="m2-actions">
+      {event.status === 'published' && (
+        <Link className="m2-button m2-button--small" to={REGISTRATIONS_PATHS.waitingList(event.id)}>Waiting list</Link>
+      )}
       {event.editable && (
         <Link className="m2-button m2-button--small" to={EVENTS_PATHS.edit(event.id)}>Edit</Link>
       )}

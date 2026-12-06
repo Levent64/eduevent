@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchEvent, ApiError } from '../api';
+import { RegistrationPanel } from '../modules/registrations';
 
 function formatFullDate(dateString) {
   if (!dateString) return '';
@@ -188,6 +189,12 @@ export default function EventDetails() {
 
         {/* Right Column: Event Facts, Schedule, Location, Organizer */}
         <aside className="details-sidebar" aria-label="Event specifics">
+          {/* Registration and waiting list (Module 4) */}
+          <RegistrationPanel
+            eventId={event.id}
+            started={Boolean(event.starts_at) && new Date(event.starts_at.replace(' ', 'T')) <= new Date()}
+          />
+
           {/* Schedule Card */}
           <div className="details-card">
             <h3 className="sidebar-card-title">Schedule</h3>
@@ -253,7 +260,7 @@ export default function EventDetails() {
             )}
           </div>
 
-          {/* Capacity & Registration Card */}
+          {/* Capacity */}
           <div className="details-card">
             <h3 className="sidebar-card-title">Attendance & Capacity</h3>
             <div className="capacity-summary">
@@ -262,10 +269,8 @@ export default function EventDetails() {
                 <span className="capacity-label">Total Hall Capacity</span>
               </div>
             </div>
-            <p className="capacity-note">
-              ℹ️ <em>Seat registration and attendance tickets will be available in Module 4.</em>
-            </p>
           </div>
+
         </aside>
       </div>
     </article>
