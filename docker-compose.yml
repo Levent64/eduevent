@@ -2,6 +2,9 @@ services:
   db:
     image: mysql:8.0
     container_name: eduevent-db
+    # Default = the mysql user of the image (999). Set DOCKER_UID/DOCKER_GID in .env to your own ids
+    # when MySQL cannot read db/init ("Permission denied", folders in rwxrwx---). See README.
+    user: "${DOCKER_UID:-999}:${DOCKER_GID:-999}"
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -15,7 +18,13 @@ services:
     - "3307:3306"
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        # Apache runs as www-data (33 by default); set DOCKER_UID/DOCKER_GID in .env to your own ids
+        # when it answers "403 Forbidden ... Server unable to read htaccess file". See README.
+        WWW_UID: ${DOCKER_UID:-33}
+        WWW_GID: ${DOCKER_GID:-33}
     container_name: eduevent-backend
     restart: unless-stopped
     depends_on:
